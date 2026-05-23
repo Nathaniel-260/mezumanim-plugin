@@ -1,0 +1,769 @@
+/* ============================================================
+   views.css — layout sections: topbar, tabs, view, overlays
+   ============================================================ */
+
+/* ---------- Top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  border-bottom: 1px solid var(--color-outline);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(8px);
+  min-height: var(--topbar-h);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 40px; height: 40px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-md);
+  display: grid; place-items: center;
+  font-weight: 800; font-size: 1.2rem;
+  box-shadow: var(--shadow-1);
+  font-family: 'Frank Ruhl Libre', serif;
+}
+.brand-title {
+  font-weight: 700;
+  font-size: 1.08em;
+  color: var(--color-on-surface);
+  letter-spacing: var(--letter-spacing-tight);
+}
+.brand-sub {
+  font-size: 0.82em;
+  color: color-mix(in srgb, var(--color-on-surface) 65%, transparent);
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: 0.01em;
+}
+
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.streak {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 14px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-outline);
+  background: var(--color-surface);
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 40;
+  min-height: var(--tabs-h);
+}
+.tab {
+  border: none;
+  background: transparent;
+  color: var(--color-on-surface);
+  font-size: 0.82em;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.tab:hover { background: var(--color-secondary-subtle); }
+.tab.active {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* ---------- View container ---------- */
+.view {
+  padding: 18px;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.section-title {
+  font-size: 1.02em;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin: 4px 0 10px;
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+/* ---------- Summary strip (Today) ---------- */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.summary-strip .chip {
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+  text-align: center;
+  transition: background 0.15s;
+}
+.summary-strip .chip:hover { background: var(--color-primary-subtle); }
+.summary-strip .chip-num { font-size: 1.55em; font-weight: 800; color: var(--color-primary); }
+.summary-strip .chip-lbl {
+  font-size: 0.78em;
+  color: color-mix(in srgb, var(--color-on-surface) 70%, transparent);
+}
+
+/* ---------- Upcoming week strip ---------- */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.week-day {
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  padding: 10px 4px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.week-day:hover { background: var(--color-primary-subtle); }
+.week-day.active { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+.week-day.today { border-color: var(--color-primary); border-width: 2px; }
+.week-day .wd-name { font-size: 0.72em; opacity: 0.75; }
+.week-day .wd-date { font-weight: 800; font-size: 1.05em; margin-top: 2px; }
+.week-day .wd-count {
+  font-size: 0.72em;
+  margin-top: 4px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  display: inline-block;
+  min-width: 18px;
+}
+.week-day.active .wd-count { background: var(--color-on-primary); color: var(--color-primary); }
+
+/* ---------- Overlays ---------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  z-index: 100;
+  animation: scrimIn 0.18s ease-out;
+}
+@keyframes scrimIn { from { opacity: 0; } to { opacity: 1; } }
+
+.overlay {
+  position: fixed;
+  top: 12px;
+  bottom: 12px;
+  inset-inline-end: 12px;
+  width: min(560px, 95vw);
+  background: color-mix(in srgb, var(--color-secondary) 5%, var(--color-surface));
+  border-radius: 18px;
+  box-shadow: var(--shadow-3);
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: overlayIn 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.overlay.narrow { width: min(420px, 92vw); z-index: 110; }
+@keyframes overlayIn {
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.overlay-head, .overlay-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-outline);
+}
+.overlay-foot {
+  border-top: 1px solid var(--color-outline);
+  border-bottom: none;
+  justify-content: space-between;
+}
+.overlay-head h2 { flex: 1; font-size: 1.05em; font-weight: 800; }
+.overlay-body { flex: 1; overflow-y: auto; padding: 16px 18px; }
+.foot-actions { display: flex; gap: 8px; }
+
+/* ---------- Phase line / events log ---------- */
+.phase-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--color-secondary-subtle);
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.phase-line .lbl {
+  font-size: 0.85em;
+  color: color-mix(in srgb, var(--color-on-surface) 70%, transparent);
+}
+
+.events { margin-top: 12px; }
+.events summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-primary);
+  padding: 6px 0;
+}
+.events ul { list-style: none; margin-top: 6px; }
+.events li {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-outline) 50%, transparent);
+  font-size: 0.9em;
+}
+.events li:last-child { border-bottom: none; }
+
+.pace-card {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--color-secondary-subtle);
+  border-inline-start: 4px solid var(--color-primary);
+  margin-bottom: 14px;
+}
+.pace-card.behind { border-inline-start-color: var(--color-error); }
+.pace-card.on-track { border-inline-start-color: var(--color-primary); }
+.pace-headline { font-size: 1.05em; }
+.pace-sub { font-size: 0.85em; opacity: 0.75; margin-top: 4px; }
+
+.mid-cycle {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px dashed var(--color-outline);
+  border-radius: 8px;
+  background: var(--color-secondary-subtle);
+}
+.mid-cycle summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.mid-cycle select,
+.mid-cycle input[type="number"] {
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: 6px;
+  padding: 6px 8px;
+  direction: rtl;
+}
+
+.phase-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.phase-option {
+  padding: 10px 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.phase-option:hover { background: var(--color-primary-subtle); }
+.phase-option.current { border-color: var(--color-primary); border-width: 2px; }
+.phase-option .description {
+  font-size: 0.8em;
+  opacity: 0.75;
+  flex: 1;
+}
+
+/* ---------- Review Mode ---------- */
+.review-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-surface);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  animation: reviewIn 0.2s ease-out;
+}
+@keyframes reviewIn { from { opacity: 0; } to { opacity: 1; } }
+
+.review-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-outline);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+}
+.review-title {
+  flex: 1;
+  font-weight: 800;
+  font-size: 1.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.review-meta { display: flex; gap: 8px; align-items: center; }
+.review-meta .badge:empty { display: none; }
+#reviewClose {
+  width: 40px;
+  height: 40px;
+  font-size: 1.25em;
+  background: var(--color-surface-container-highest);
+}
+#reviewClose:hover { background: var(--color-error); color: var(--color-on-error); }
+
+/* Open-in-library button — visually echoes the .badge.ghost (the book name
+   pill next to it in the meta row) so the two read as a family. Background
+   is a touch darker than the ghost badge to mark it as actionable without
+   competing with the primary rating buttons in the footer. */
+.open-source-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font-family: var(--font-ui);
+  font-size: 0.82em;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  background: color-mix(in srgb, var(--color-on-surface) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-on-surface) 35%, transparent);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+}
+.open-source-btn:hover {
+  background: color-mix(in srgb, var(--color-on-surface) 18%, transparent);
+  border-color: color-mix(in srgb, var(--color-on-surface) 55%, transparent);
+}
+.open-source-btn:active { transform: scale(0.97); }
+.open-source-btn .mz-icon { width: 14px; height: 14px; }
+.review-timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: var(--color-primary-subtle);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+}
+
+.review-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px clamp(18px, 5vw, 56px);
+  font-size: 1.18em;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+.review-content:empty::before {
+  content: '— אין סיכום ליחידה זו. חזור לעריכה כדי לכתוב סיכום. —';
+  color: color-mix(in srgb, var(--color-on-surface) 50%, transparent);
+}
+.review-content.hidden-summary { filter: blur(10px); user-select: none; opacity: 0.5; }
+
+.review-self {
+  padding: 20px;
+  text-align: center;
+  border-top: 1px solid var(--color-outline);
+  background: var(--color-secondary-subtle);
+}
+.review-self .self-prompt {
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.review-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-outline);
+  background: var(--color-surface);
+}
+.big-btn {
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 14px 8px;
+  font-size: 0.95em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.12s, transform 0.05s;
+  display: grid;
+  gap: 4px;
+  place-items: center;
+}
+.big-btn span { font-size: 0.9em; opacity: 0.9; }
+.big-btn:active { transform: scale(0.98); }
+.big-btn:hover { opacity: 0.92; }
+.big-btn.forgot { background: var(--color-error); color: var(--color-on-error); }
+.big-btn.hard   { background: var(--color-warning); color: var(--color-on-accent); }
+.big-btn.ok     { background: var(--color-success); color: var(--color-on-accent); }
+.big-btn.skip   { background: var(--color-surface-container-highest); color: var(--color-on-surface); }
+
+/* ---------- Stats ---------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  text-align: center;
+}
+.stat-card .num {
+  font-size: 1.9em;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+.stat-card .lbl {
+  font-size: 0.82em;
+  color: color-mix(in srgb, var(--color-on-surface) 70%, transparent);
+  margin-top: 4px;
+}
+
+.bar {
+  height: 8px;
+  background: var(--color-secondary-subtle);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  margin-top: 4px;
+}
+.bar > i {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+  transition: width 0.3s;
+}
+
+.phases-dist .row-line {
+  display: grid;
+  grid-template-columns: 110px 1fr 50px;
+  gap: 10px;
+  align-items: center;
+  margin: 6px 0;
+}
+
+.heatmap {
+  display: grid;
+  grid-template-columns: repeat(53, 1fr);
+  gap: 2px;
+  margin: 12px 0;
+  direction: ltr;
+}
+.heat-cell {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--color-secondary-subtle);
+}
+.heat-cell.h1 { background: color-mix(in srgb, var(--color-primary) 25%, var(--color-secondary-subtle)); }
+.heat-cell.h2 { background: color-mix(in srgb, var(--color-primary) 50%, var(--color-secondary-subtle)); }
+.heat-cell.h3 { background: color-mix(in srgb, var(--color-primary) 75%, var(--color-secondary-subtle)); }
+.heat-cell.h4 { background: var(--color-primary); }
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75em;
+  color: color-mix(in srgb, var(--color-on-surface) 60%, transparent);
+  justify-content: flex-end;
+}
+.heatmap-legend .heat-cell { width: 12px; }
+
+/* ============================================================
+   Settings — designed to mirror Otzaria's native settings screen
+   (Material 3 / Google Account style):
+   • Right sidebar (RTL) with pill-shaped nav items
+   • Large content title at the top
+   • Borderless rounded cards on a subtle background
+   • External card titles in primary color
+   • Internal row dividers (no per-row borders)
+   ============================================================ */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 28px;
+  align-items: start;
+  /* Pull the settings view to use the full available height */
+  min-height: calc(100vh - 120px);
+}
+@media (max-width: 760px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .settings-sidebar { position: static !important; padding-block: 8px !important; }
+  .settings-nav { flex-direction: row !important; overflow-x: auto; gap: 4px; }
+  .settings-nav-item { flex: 0 0 auto; }
+  .settings-sidebar-title { font-size: 1.2em !important; padding: 0 6px 6px !important; }
+}
+
+/* ---------- Sidebar ---------- */
+.settings-sidebar {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 60px;
+  padding: 24px 6px;
+  /* No card border — sits flat on the page background like Otzaria's sidebar */
+}
+.settings-sidebar-title {
+  font-size: 1.4em;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  padding: 0 14px 16px;
+  margin: 0;
+}
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---------- Sidebar nav items: M3 pill style (matches SidebarNavItem.dart) ---------- */
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  color: var(--color-on-surface);
+  cursor: pointer;
+  border-radius: 999px;          /* Full pill — matches Otzaria 28px radius */
+  font-family: inherit;
+  font-size: 0.92em;
+  font-weight: 400;
+  text-align: start;
+  transition: background 0.15s, color 0.15s, font-weight 0.15s;
+  opacity: 0.85;
+}
+.settings-nav-item:hover {
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  opacity: 1;
+}
+.settings-nav-item:active {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+.settings-nav-item.active {
+  /* secondaryContainer effect: secondary at ~15% blend with surface */
+  background: color-mix(in srgb, var(--color-secondary) 22%, var(--color-surface));
+  color: var(--color-on-surface);
+  font-weight: 700;
+  opacity: 1;
+}
+.settings-nav-item .sn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  color: currentColor;
+}
+.settings-nav-item .sn-icon svg { width: 20px; height: 20px; }
+.settings-nav-item .sn-label { flex: 1; }
+
+/* ---------- Content pane ---------- */
+.settings-content {
+  min-width: 0;
+  max-width: 760px;
+  padding: 8px 4px 24px;
+}
+.settings-content-title {
+  font-size: 1.7em;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  margin: 20px 0 8px;
+}
+.settings-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0;     /* the .settings-card-header margin provides spacing */
+}
+
+/* ---------- Card (M3 style: external title + borderless rounded body) ---------- */
+.settings-card-wrap {
+  display: block;
+}
+.settings-card-header {
+  padding: 24px 6px 12px;
+}
+.settings-card-title {
+  font-size: 1.05em;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.settings-card-subtitle {
+  font-size: 0.85em;
+  color: color-mix(in srgb, var(--color-on-surface) 70%, transparent);
+  margin-top: 4px;
+}
+.settings-card-body {
+  background: var(--color-surface);
+  border-radius: 24px;       /* M3 AppTokens.radiusXL */
+  border: none;
+  overflow: hidden;
+  /* In dark mode Otzaria uses surfaceContainer for a bit more contrast */
+}
+body.dark-mode .settings-card-body {
+  background: color-mix(in srgb, var(--color-on-surface) 6%, var(--color-surface));
+}
+
+/* Row inside the card — dividers between rows */
+.settings-card-body .set-row {
+  padding: 14px 18px;
+  border-bottom: 1.5px solid var(--color-surface-container-highest);
+}
+.settings-card-body .set-row:last-child {
+  border-bottom: none;
+}
+.settings-card-body .set-row.actions {
+  padding: 16px 18px;
+}
+.settings-card-body .set-row.actions.danger .lbl span:first-child {
+  color: var(--color-error);
+}
+
+/* ---------- Save bar — pinned at the bottom of the content pane ---------- */
+.settings-savebar {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 18px;
+  padding: 12px 6px;
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(to top,
+    var(--color-surface) 60%,
+    color-mix(in srgb, var(--color-surface) 80%, transparent)
+  );
+  z-index: 2;
+}
+
+/* ---------- Legacy card class (used elsewhere in the codebase) ---------- */
+.settings-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+}
+.settings-card h3 {
+  font-size: 1em;
+  color: var(--color-primary);
+  margin-bottom: 8px;
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-outline) 50%, transparent);
+  gap: 10px;
+}
+.set-row:last-child { border-bottom: none; }
+.set-row .lbl { flex: 1; }
+.set-row .lbl small {
+  display: block;
+  opacity: 0.7;
+  font-size: 0.78em;
+  margin-top: 2px;
+}
+
+/* ---------- Plans (templates) ---------- */
+.template-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  transition: border-color 0.15s;
+}
+.template-card.active { border-color: var(--color-primary); border-width: 2px; }
+.template-card h4 {
+  color: var(--color-primary);
+  font-weight: 800;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.template-card p { font-size: 0.88em; opacity: 0.85; margin-bottom: 10px; }
+.template-card .targets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+/* ---------- Onboarding ---------- */
+.onboarding {
+  text-align: center;
+  padding: 30px 20px;
+}
+.onboarding h2 {
+  color: var(--color-primary);
+  font-size: 1.4em;
+  margin-bottom: 10px;
+}
+.onboarding p { margin-bottom: 14px; line-height: 1.7; }
+.onboarding .ob-icon {
+  font-size: 3em;
+  margin-bottom: 10px;
+}
+.onboarding .ob-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+/* ---------- Suggestion banner (when reading a book with a unit) ---------- */
+.suggestion-banner {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: slideDown 0.25s ease-out;
+}
+.suggestion-banner .grow { flex: 1; }
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 540px) {
+  .summary-strip { grid-template-columns: repeat(2, 1fr); }
+  .row { flex-direction: column; }
+  .review-actions { grid-template-columns: repeat(2, 1fr); }
+  .week-strip { gap: 4px; }
+  .week-day { padding: 8px 2px; font-size: 0.85em; }
+  .phases-dist .row-line { grid-template-columns: 80px 1fr 40px; }
+}

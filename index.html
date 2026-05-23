@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>שיטת המזומנים</title>
+
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+  <link rel="stylesheet" href="styles/views.css" />
+</head>
+<body>
+  <!-- ============== Loading splash (visible until applyTheme adds .theme-ready) ============== -->
+  <div class="boot-splash" id="bootSplash">
+    <div class="boot-mark">מ׳</div>
+    <div class="boot-spinner" aria-label="טוען"></div>
+    <div class="boot-label">טוען את שיטת המזומנים…</div>
+  </div>
+
+  <!-- ============== Top bar ============== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">מ׳</div>
+      <div class="brand-text">
+        <div class="brand-title">שיטת המזומנים</div>
+        <div class="brand-sub" id="hebDate">—</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="startRound" title="התחל סיבוב חזרות" aria-label="התחל סיבוב" data-icon="play"></button>
+      <div class="streak" id="streak" title="רצף ימי לימוד">
+        <span class="streak-fire" data-icon="fire" aria-hidden="true"></span>
+        <span class="streak-num">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============== Tabs ============== -->
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-route="today" role="tab">היום</button>
+    <button class="tab" data-route="upcoming" role="tab">לוח הבא</button>
+    <button class="tab" data-route="units" role="tab">יחידות</button>
+    <button class="tab" data-route="plans" role="tab">תוכניות</button>
+    <button class="tab" data-route="stats" role="tab">סטטיסטיקה</button>
+    <button class="tab" data-route="settings" role="tab">הגדרות</button>
+  </nav>
+
+  <!-- ============== Main view ============== -->
+  <main id="view" class="view" role="main"></main>
+
+  <!-- ============== Modals ============== -->
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- Unit Editor -->
+  <section class="overlay" id="unitOverlay" hidden aria-modal="true" role="dialog" aria-labelledby="unitTitle">
+    <header class="overlay-head">
+      <button class="icon-btn" id="unitClose" aria-label="סגור" data-icon="dismiss"></button>
+      <h2 id="unitTitle">יחידה</h2>
+      <button class="icon-btn" id="unitOpenInReader" title="פתח באוצריא" aria-label="פתח באוצריא" data-icon="book"></button>
+    </header>
+    <div class="overlay-body">
+      <label class="field">
+        <span>שם היחידה</span>
+        <input type="text" id="fieldTitle" dir="rtl" autocomplete="off" />
+      </label>
+
+      <div class="row">
+        <label class="field flex">
+          <span>ספר</span>
+          <div class="combo">
+            <input type="text" id="fieldBook" dir="rtl" autocomplete="off" placeholder="לדוגמה: ברכות" />
+            <div class="combo-popup" id="bookSuggest" hidden></div>
+          </div>
+        </label>
+        <label class="field flex">
+          <span>מראה־מקום</span>
+          <input type="text" id="fieldRef" dir="rtl" autocomplete="off" placeholder="פרק א" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>תגיות (פסיק־מפריד)</span>
+        <input type="text" id="fieldTags" dir="rtl" autocomplete="off" />
+      </label>
+
+      <label class="field">
+        <span>סיכום — תמצית שבתמצית</span>
+        <textarea id="fieldSummary" rows="10" dir="rtl"
+                  placeholder="רק מסקנות. בלי קושיות ותירוצים מפותחים. דקה אחת של שינון."></textarea>
+        <div class="hint-inline" id="summaryCount">0 תווים</div>
+      </label>
+
+      <div class="phase-line">
+        <span class="lbl">שלב נוכחי:</span>
+        <span id="phaseBadge" class="badge">—</span>
+        <span class="lbl">חזרה הבאה:</span>
+        <span id="nextDueBadge" class="badge ghost">—</span>
+        <span class="grow"></span>
+        <button class="btn ghost small" id="manualPhase" type="button">העברה ידנית…</button>
+      </div>
+
+      <details class="mid-cycle" id="midCycleBlock" hidden>
+        <summary>אני אוחז באמצע — קבע שלב התחלתי</summary>
+        <div class="row" style="margin-top:8px;gap:8px;align-items:flex-end;">
+          <label class="field flex">
+            <span>שלב התחלתי</span>
+            <select id="fieldStartPhase" dir="rtl"></select>
+          </label>
+          <label class="field flex">
+            <span>כמה חזרות כבר עשית בשלב זה</span>
+            <input type="number" id="fieldStartStep" min="0" max="50" value="0" />
+          </label>
+        </div>
+        <div class="hint-inline" id="midCycleHint">היחידה תיווצר בשלב ובצעד שבחרת, ומועד החזרה הבא יוצב להיום.</div>
+      </details>
+
+      <details class="events">
+        <summary>יומן חזרות</summary>
+        <ul id="eventList"></ul>
+      </details>
+    </div>
+    <footer class="overlay-foot">
+      <button class="btn danger" id="unitDelete">מחק</button>
+      <div class="foot-actions">
+        <button class="btn ghost" id="unitArchive">לארכיון</button>
+        <button class="btn primary" id="unitSave">שמור</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- Manual phase picker -->
+  <section class="overlay narrow" id="phasePicker" hidden aria-modal="true" role="dialog">
+    <header class="overlay-head">
+      <button class="icon-btn" id="phasePickClose" aria-label="סגור" data-icon="dismiss"></button>
+      <h2>העברה ידנית של שלב</h2>
+    </header>
+    <div class="overlay-body">
+      <p class="hint">העברה ידנית מאפסת את ספירת הצעדים בשלב. שימושי כשמרגישים ש"שכחתי" / "מזומן" באופן חזק.</p>
+      <div id="phaseOptions" class="phase-options"></div>
+    </div>
+  </section>
+
+  <!-- Review Mode -->
+  <section class="review-overlay" id="reviewOverlay" hidden aria-modal="true" role="dialog" aria-labelledby="reviewTitle">
+    <header class="review-head">
+      <button class="icon-btn" id="reviewClose" aria-label="סגור" data-icon="dismiss"></button>
+      <div class="review-title" id="reviewTitle">—</div>
+      <button class="open-source-btn" id="reviewOpenSource" type="button" hidden data-icon="book">
+        <span>פתח בספריה</span>
+      </button>
+      <div class="review-meta">
+        <span id="reviewProgress" class="badge ghost"></span>
+        <span class="badge ghost" id="reviewPhase"></span>
+        <span class="review-timer" id="reviewTimer">00:00</span>
+      </div>
+    </header>
+    <div class="review-content" id="reviewContent"></div>
+    <div class="review-self" id="reviewSelf" hidden>
+      <p class="self-prompt">בדוק את עצמך: שחזר את הסיכום בראש, ואז חשוף.</p>
+      <button class="btn primary" id="revealBtn">חשוף סיכום</button>
+    </div>
+    <footer class="review-actions">
+      <button class="big-btn forgot" data-rating="forgot" title="1" data-icon="arrowClockwise"><span>שכחתי</span></button>
+      <button class="big-btn hard"   data-rating="hard"   title="2" data-icon="subtract"><span>בקושי</span></button>
+      <button class="big-btn ok"     data-rating="ok"     title="3" data-icon="checkmark"><span>ידעתי</span></button>
+      <button class="big-btn skip"   data-rating="skip"   title="4" data-icon="skipNext"><span>אחר־כך</span></button>
+    </footer>
+  </section>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <!-- Scripts: order matters -->
+  <script src="src/helpers.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="src/store.js"></script>
+  <script src="src/state.js"></script>
+  <script src="src/reminders.js"></script>
+  <script src="src/reader-link.js"></script>
+  <script src="src/views/today.js"></script>
+  <script src="src/views/upcoming.js"></script>
+  <script src="src/views/units.js"></script>
+  <script src="src/views/plans.js"></script>
+  <script src="src/views/stats.js"></script>
+  <script src="src/views/settings.js"></script>
+  <script src="src/views/unit-editor.js"></script>
+  <script src="src/views/review.js"></script>
+  <script src="src/views/onboarding.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

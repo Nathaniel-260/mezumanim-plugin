@@ -1,0 +1,171 @@
+/* ============================================================
+   base.css — CSS custom properties, reset, typography
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Material 3 color roles — overridden at runtime from theme API */
+  --color-primary: #6750A4;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #625B71;
+  --color-on-secondary: #FFFFFF;
+  --color-surface: #FFFBFE;
+  --color-on-surface: #1C1B1F;
+  --color-surface-container-highest: #E6E0E9;
+  --color-error: #B3261E;
+  --color-on-error: #FFFFFF;
+  --color-outline: #79747E;
+  --color-primary-subtle: rgba(103, 80, 164, 0.12);
+  --color-secondary-subtle: rgba(98, 91, 113, 0.12);
+
+  /* Semantic accent colors — not exposed by the host theme API.
+     We define light/dark variants ourselves so they degrade gracefully
+     when the user toggles dark mode. Used for phase badges and review-rating
+     buttons that need to *look* distinct regardless of the chosen palette. */
+  --color-success: #2E7D32;
+  --color-warning: #B26A00;
+  --color-info:    #1565C0;
+  --color-accent:  #6A1B9A;
+  --color-on-accent: #FFFFFF;
+
+  /* Typography
+     --font-main  : serif sefer-style (titles, summaries, body content)
+     --font-ui    : sans-serif (controls, badges, small numerals)
+     We keep two stacks because mixing serif body with sans labels is the
+     standard pattern in Otzaria's native UI — and it carries the "sefer"
+     feeling without making small labels feel heavy. */
+  --font-main: 'Frank Ruhl Libre', 'Frank Ruehl CLM', 'Narkisim', 'David', 'Times New Roman', serif;
+  --font-ui:   'Segoe UI', 'Heebo', 'Assistant', 'Rubik', 'David', system-ui, sans-serif;
+  --font-size-base: 18px;
+  --line-height: 1.55;
+  --letter-spacing-tight: -0.005em;
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.10);
+  --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.16);
+  --shadow-3: 0 8px 28px rgba(0, 0, 0, 0.22);
+
+  /* Layout */
+  --topbar-h: 68px;
+  --tabs-h: 50px;
+}
+
+html, body {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* CRITICAL: ensure [hidden] beats class-based display rules.
+   Without !important, rules like `.review-overlay { display: flex }`
+   override the hidden attribute and overlays stay visible. */
+[hidden] { display: none !important; }
+
+body {
+  font-family: var(--font-main);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  direction: rtl;
+  min-height: 100vh;
+  padding-bottom: 24px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+  /* Block browser pinch / Ctrl+wheel zoom — `touch-action` covers touchpad pinch,
+     overscroll-behavior stops the page from scrolling the host webview. */
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+
+}
+/* Hide every direct child of body EXCEPT the boot splash, until applyTheme()
+   adds .theme-ready. We can't put `opacity:0` on <body> itself because the
+   splash inherits it and disappears too. */
+body > :not(.boot-splash) {
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+body.theme-ready > :not(.boot-splash) { opacity: 1; }
+
+/* ---------- Boot splash (visible while body is hidden) ----------
+   Painted on a separate fixed layer that ignores the body's opacity
+   transition, so the user sees the spinner even before applyTheme()
+   runs. Hidden as soon as .theme-ready arrives. */
+.boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  /* Force this layer visible even when <body> is opacity:0 — the body's
+     `opacity` cascades to children, so we counteract via `will-change` and
+     by giving the splash itself an opacity transition. */
+  opacity: 1;
+  transition: opacity 0.2s ease-out;
+  pointer-events: auto;
+}
+.boot-mark {
+  width: 56px; height: 56px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: 14px;
+  display: grid; place-items: center;
+  font-weight: 800; font-size: 1.6rem;
+  font-family: var(--font-main);
+  box-shadow: var(--shadow-2);
+}
+.boot-spinner {
+  width: 30px; height: 30px;
+  border: 3px solid color-mix(in srgb, var(--color-outline) 40%, transparent);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: bootspin 0.8s linear infinite;
+}
+@keyframes bootspin { to { transform: rotate(360deg); } }
+.boot-label {
+  font-family: var(--font-main);
+  font-size: 0.95em;
+  color: color-mix(in srgb, var(--color-on-surface) 70%, transparent);
+}
+/* Once the real UI is ready, fade the splash out then remove from the
+   flow so it never blocks clicks. */
+body.theme-ready .boot-splash {
+  opacity: 0;
+  pointer-events: none;
+}
+body.theme-ready .boot-splash.gone { display: none; }
+body.dark-mode {
+  color-scheme: dark;
+  /* Lighter accents for legibility on dark surfaces. */
+  --color-success: #7FD183;
+  --color-warning: #FFB04D;
+  --color-info:    #67B7F0;
+  --color-accent:  #C078DA;
+}
+
+/* Controls use the sans-serif UI stack — keeps small labels legible while
+   serif lives where it matters: titles, summaries, sefer text. */
+button, input, textarea, select { font-family: var(--font-ui); }
+::selection { background: var(--color-primary-subtle); color: var(--color-on-surface); }
+
+/* Scrollbar — subtle */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-outline) 50%, transparent);
+  border-radius: var(--radius-pill);
+}
+::-webkit-scrollbar-track { background: transparent; }

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "otzaria.mezumanim",
+  "name": "שיטת המזומנים — שינון תורה",
+  "version": "0.0.3",
+  "description": "ניהול חזרות שיטתיות על סיכומי לימוד בשיטת המזומנים של חסידות גור, אור־עולם. תור־יום חכם, תזכורות מתוזמנות, ושמירת רצף.",
+  "author": "נתנאל_26",
+  "entrypoint": "index.html",
+  "minAppVersion": "0.9.0",
+  "sdkVersion": "1.x",
+  "permissions": [
+    "app.info.read",
+    "ui.feedback",
+    "plugin.storage.read",
+    "plugin.storage.write",
+    "calendar.read",
+    "notifications.send",
+    "notifications.system",
+    "reader.open",
+    "navigation.write",
+    "library.books.read",
+    "reader.context_menu",
+    "reader.highlight",
+    "published_data.write",
+    "events.subscribe:theme.changed",
+    "events.subscribe:calendar.date_changed",
+    "events.subscribe:reader.current_ref_changed",
+    "events.subscribe:plugin.permissions_changed"
+  ],
+  "network": {
+    "enabled": false,
+    "allowlist": []
+  },
+  "contributes": {
+    "toolTab": {
+      "title": "מזומנים",
+      "order": 120,
+      "defaultPinned": true,
+      "iconName": "book_clock_24_regular"
+    },
+    "publishedDataTypes": ["calendar.event", "tool.badge"]
+  }
+}
