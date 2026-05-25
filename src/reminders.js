@@ -200,15 +200,64 @@ window.MZ = window.MZ || {};
    */
   Reminders.publishCalendarEvents = async () => {
     if (!State.has('published_data.write')) return;
-    if (!State.settings.publishToCalendar) {
-      await Reminders.unpublishAllCalendar();
-      return;
-    }
 
     const today = H.todayISO();
     const horizon = H.addDays(today, 14);
     const published = await Store.loadPublished();
     const wanted = new Set();
+
+    // ----- "Studied today" markers (ALWAYS published when permission exists).
+    // For every day in the past 30 where the user logged at least one
+    // non-skip review, publish a small ✓ event so the user sees in Otzaria's
+    // own calendar which days they kept the streak. This runs independently
+    // of `publishToCalendar` — that setting only controls future scheduling.
+    const studiedDates = new Set();
+    const horizonPast = H.addDays(today, -30);
+    for (const u of State.units) {
+      for (const ev of u.events || []) {
+        if (!ev?.date) continue;
+        if (ev.date < horizonPast || ev.date > today) continue;
+        if (ev.rating === 'skip') continue;
+        studiedDates.add(ev.date);
+      }
+    }
+    for (const date of studiedDates) {
+      const key = `mezumanim:studied:${date}`;
+      wanted.add(key);
+      const sig = 'studied'; // payload doesn't change once a day is marked
+      if (published[key] === sig) continue;
+      const start = new Date(date + 'T07:30:00');
+      const ok = await H.tryCall('publishedData.upsert', {
+        type: 'calendar.event',
+        scope: 'global',
+        key,
+        payload: {
+          title: '✓ למדתי היום',
+          startsAt: start.toISOString(),
+          source: 'שיטת המזומנים',
+          importance: 'low',
+          description: 'יום שבו ביצעת לפחות חזרה אחת בשיטת המזומנים.',
+        },
+      });
+      if (ok !== null) published[key] = sig;
+    }
+
+    // ----- Future review projection (gated by `publishToCalendar`).
+    // If disabled, we skip projecting but still preserve the studied
+    // markers above — they're not "noise", they're achievements.
+    if (!State.settings.publishToCalendar) {
+      // Remove only the future-review keys; keep `studied:*` intact.
+      for (const key of Object.keys(published)) {
+        if (key.startsWith('mezumanim:review:') && !wanted.has(key)) {
+          await H.tryCall('publishedData.remove', {
+            type: 'calendar.event', scope: 'global', key,
+          });
+          delete published[key];
+        }
+      }
+      await Store.savePublished(published);
+      return;
+    }
 
     // Project, then collapse to one entry per (unit, day).
     const projected = Engine.projectAllSchedules(State.units, State.settings, horizon);

@@ -97,8 +97,9 @@ window.MZ.Views = window.MZ.Views || {};
       class: 'fab',
       title: 'הוסף יחידה',
       'aria-label': 'הוסף יחידה',
+      html: H.iconSvg('add'),
       onclick: () => window.MZ.Views.UnitEditor.open(null),
-    }, '+');
+    });
     root.appendChild(fab);
 
     function buildCard(u) {

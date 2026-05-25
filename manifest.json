@@ -1,12 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "otzaria.mezumanim",
-  "name": "שיטת המזומנים — שינון תורה",
-  "version": "0.0.3",
-  "description": "ניהול חזרות שיטתיות על סיכומי לימוד בשיטת המזומנים של חסידות גור, אור־עולם. תור־יום חכם, תזכורות מתוזמנות, ושמירת רצף.",
+  "name": "שיטת המזומנים",
+  "version": "0.7.4",
+  "stability": "beta",
+  "description": "שיטת חזרות מובְנית: כותבים סיכום קצר על כל יחידת לימוד, והתוסף מנהל חזרות בשלבים — לימוד, שינון, יומי, שבועי, חודשי. עם תזכורות ורצף ימים.",
   "author": "נתנאל_26",
   "entrypoint": "index.html",
-  "minAppVersion": "0.9.0",
+  "minAppVersion": "0.9.89",
   "sdkVersion": "1.x",
   "permissions": [
     "app.info.read",
@@ -33,7 +34,7 @@
   },
   "contributes": {
     "toolTab": {
-      "title": "מזומנים",
+      "title": "שיטת המזומנים",
       "order": 120,
       "defaultPinned": true,
       "iconName": "book_clock_24_regular"

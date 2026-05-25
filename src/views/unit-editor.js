@@ -259,6 +259,18 @@ window.MZ.Views = window.MZ.Views || {};
     H.$('#phasePicker').hidden = false;
   }
 
+  // Session-level cache for getBookMetadata responses, keyed by bookId.
+  // The bridge's `findBooks` returns only {bookId, title} — to surface the
+  // category path we need a second RPC per book. Caching across keystrokes
+  // means each book is fetched at most once per session.
+  const bookMetaCache = new Map();
+
+  function normalizePath(v) {
+    if (!v) return '';
+    if (Array.isArray(v)) return v.filter(Boolean).join(' / ');
+    return String(v).replace(/[/\\]+/g, ' / ').replace(/\s+\/\s+/g, ' / ').trim();
+  }
+
   // ---------- Book autocomplete ----------
   async function onBookInput() {
     const popup = H.$('#bookSuggest');
@@ -270,21 +282,78 @@ window.MZ.Views = window.MZ.Views || {};
     const me = { aborted: false };
     bookSuggestController = me;
 
-    const books = await ReaderLink.searchBooks(q);
+    const rawBooks = await ReaderLink.searchBooks(q);
     if (me.aborted) return;
-    if (!books.length) { popup.hidden = true; return; }
+    if (!rawBooks.length) { popup.hidden = true; return; }
 
-    popup.innerHTML = '';
-    for (const b of books) {
-      const item = H.el('div', { class: 'combo-item' }, b.title || b.bookId);
+    // Deduplicate by bookId. The otzaria bridge uses `book.title` as bookId
+    // and resolves all lookups (openBook, getBookMetadata) via firstWhere on
+    // that title — so when two books share a title we can neither tell them
+    // apart nor open the second one. Showing both is misleading; collapse
+    // to one entry per bookId until the host gains a unique-id API.
+    const seenIds = new Set();
+    const books = [];
+    for (const b of rawBooks) {
+      const id = b.bookId || b.title || '';
+      if (!id || seenIds.has(id)) continue;
+      seenIds.add(id);
+      books.push(b);
+    }
+
+    // First paint: render the list immediately with whatever findBooks gave
+    // us, so the user sees suggestions without waiting for enrichment.
+    const items = books.map((b) => {
+      const title = b.title || b.bookId || '—';
+      const item = H.el('div', { class: 'combo-item' },
+        H.el('div', { class: 'combo-item-title' }, title),
+        H.el('div', { class: 'combo-item-path' }, ''),
+      );
+      item.dataset.bookId = b.bookId || '';
       item.onmousedown = (e) => {
         e.preventDefault();
         input.value = b.bookId;
         popup.hidden = true;
       };
-      popup.appendChild(item);
-    }
+      // If the bridge already supplied a path/topics inline, show it now.
+      let path = normalizePath(b.categoryPath) || normalizePath(b.topics);
+      if (!path && b.author) path = String(b.author).trim();
+      if (path) item.querySelector('.combo-item-path').textContent = path;
+      return { item, book: b };
+    });
+    popup.innerHTML = '';
+    for (const { item } of items) popup.appendChild(item);
     popup.hidden = false;
+
+    // Second paint: enrich each item with library.getBookMetadata so the
+    // category path / topics line populates even when findBooks returned
+    // only {bookId, title}. We dedupe by bookId — duplicate-titled books
+    // share a bookId in otzaria, so calling once is enough.
+    const uniqueIds = [...new Set(items.map((x) => x.book.bookId).filter(Boolean))];
+    await Promise.all(uniqueIds.map(async (id) => {
+      if (!bookMetaCache.has(id)) {
+        const meta = await H.tryCall('library.getBookMetadata', { bookId: id });
+        bookMetaCache.set(id, meta || {});
+      }
+    }));
+    if (me.aborted) return;
+
+    for (const { item, book } of items) {
+      const meta = bookMetaCache.get(book.bookId) || {};
+      // Prefer richer fields from getBookMetadata; fall back to what findBooks
+      // already supplied, then to author as last-resort discriminator.
+      let path = normalizePath(meta.categoryPath)
+              || normalizePath(meta.topics)
+              || normalizePath(book.categoryPath)
+              || normalizePath(book.topics);
+      if (!path) path = (meta.author || book.author || '').toString().trim();
+      const pathEl = item.querySelector('.combo-item-path');
+      if (path) {
+        pathEl.textContent = path;
+        pathEl.style.display = '';
+      } else {
+        pathEl.style.display = 'none';
+      }
+    }
   }
 
   function wire() {

@@ -23,7 +23,7 @@ window.MZ.Views = window.MZ.Views || {};
     const s = State.settings;
     return [
       {
-        id: 'method', label: 'שיטת 4-8-5', icon: iconMethod(),
+        id: 'method', label: 'שיטת חזרות', icon: iconMethod(),
         render: () => [
           card('יעדי שלבים', 'מספר חזרות בכל שלב לפני המעבר לשלב הבא', [
             numRow('יעד למידות עיוניות (שלב הלימוד)', s.phaseTargets.learn, (v) => { s.phaseTargets.learn = v; }),
